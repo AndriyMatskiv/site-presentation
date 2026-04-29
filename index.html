@@ -1,0 +1,326 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .terminal-root { background: #0d0d0d; min-height: 100vh; font-family: 'JetBrains Mono', monospace; color: #fdfafa; }
+
+  .topbar {
+    background: #161616;
+    border-bottom: 1px solid #222;
+    padding: 0 20px;
+    display: flex;
+    align-items: stretch;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    min-height: 42px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .topbar::-webkit-scrollbar { display: none; }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 20px;
+    border-right: 1px solid #222;
+    flex-shrink: 0;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #3a1a1a; }
+  .dot-y { background: #2e2a10; }
+  .dot-g { background: #0f2a1a; }
+
+  .topbar-user {
+    font-size: 11px;
+    color: #404040;
+    margin-left: 8px;
+    white-space: nowrap;
+  }
+  .topbar-user span { color: #3d7a4a; }
+
+  .topbar-nav {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .topbar-tab {
+    font-size: 10px;
+    padding: 0 14px;
+    cursor: pointer;
+    color: #383838;
+    border-right: 1px solid #1e1e1e;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 0.15s, background 0.15s;
+    letter-spacing: 0.04em;
+  }
+  .topbar-tab:hover { color: #666; background: #131313; }
+  .topbar-tab.active { color: #3d7a4a; border-bottom: 1px solid #3d7a4a; background: #0d0d0d; }
+  .topbar-tab-num { color: #252525; font-size: 9px; }
+  .topbar-tab.active .topbar-tab-num { color: #2d5c38; }
+
+  .hero { padding: 52px 32px 40px; border-bottom: 1px solid #1a1a1a; }
+  .prompt-line { font-size: 11px; color: #2d5c38; margin-bottom: 6px; letter-spacing: 0.03em; }
+  .hero-name { font-size: 26px; font-weight: 700; color: #d0d0d0; letter-spacing: -0.02em; line-height: 1.2; }
+  .hero-name span { color: #3d7a4a; }
+  .hero-sub { font-size: 12px; color: #555; margin-top: 12px; line-height: 1.9; }
+  .hero-sub .val { color: #5a8c65; }
+  .hero-badges { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+  .badge { font-size: 10px; padding: 4px 10px; border: 1px solid #1e3d26; color: #3d7a4a; letter-spacing: 0.08em; border-radius: 2px; }
+
+  .section { display: none; padding: 28px 32px; animation: fadeIn 0.2s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-title { font-size: 10px; color: #2d5c38; letter-spacing: 0.1em; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid #151515; }
+
+  .cmd-block { margin-bottom: 22px; }
+  .cmd-label { font-size: 10px; color: #2d5c38; margin-bottom: 8px; letter-spacing: 0.06em; }
+  .cmd-label::before { content: '$ '; color: #3d7a4a; }
+
+  .info-text { font-size: 12px; color: #757575; line-height: 1.9; border-left: 2px solid #1a2e1e; padding-left: 16px; margin-bottom: 20px; }
+  .info-text .hl { color: #5a8c65; }
+
+  .modules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: #151515; border: 1px solid #1a1a1a; margin-bottom: 24px; }
+  .module-item { background: #0d0d0d; padding: 14px 16px; }
+  .module-item-label { font-size: 10px; color: #2d5c38; margin-bottom: 4px; letter-spacing: 0.05em; }
+  .module-item-val { font-size: 12px; color: #8a8a8a; line-height: 1.6; }
+
+  .task-list { margin-bottom: 20px; }
+  .task-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid #141414; font-size: 11px; color: #6e6e6e; line-height: 1.6; }
+  .task-item:last-child { border-bottom: none; }
+  .task-check { color: #2d5c38; flex-shrink: 0; margin-top: 1px; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 1px; background: #151515; border: 1px solid #1a1a1a; margin-bottom: 28px; }
+  .stat-box { background: #0d0d0d; padding: 16px; text-align: center; }
+  .stat-num { font-size: 22px; font-weight: 700; color: #3d7a4a; display: block; }
+  .stat-label { font-size: 9px; color: #333; margin-top: 4px; letter-spacing: 0.08em; }
+
+  .code-block { background: #0a0a0a; border: 1px solid #1a1a1a; border-left: 2px solid #1e3d26; padding: 14px 16px; font-size: 11px; color: #606060; margin-bottom: 16px; line-height: 1.8; }
+  .code-block .key { color: #3d7a4a; }
+  .code-block .val { color: #5a6a5e; }
+  .code-block .comment { color: #272727; }
+
+  .scrollbar-hint { font-size: 10px; color: #252525; text-align: right; margin-top: 8px; letter-spacing: 0.05em; }
+</style>
+
+<div class="terminal-root">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="dot dot-r"></div>
+      <div class="dot dot-y"></div>
+      <div class="dot dot-g"></div>
+      <span class="topbar-user">andriymatskiv@epam: <span>~/report</span></span>
+    </div>
+    <div class="topbar-nav">
+      <div class="topbar-tab active" onclick="showTab('overview',this)"><span class="topbar-tab-num">01</span> overview</div>
+      <div class="topbar-tab" onclick="showTab('linux',this)"><span class="topbar-tab-num">02</span> linux</div>
+      <div class="topbar-tab" onclick="showTab('bash',this)"><span class="topbar-tab-num">03</span> bash</div>
+      <div class="topbar-tab" onclick="showTab('python',this)"><span class="topbar-tab-num">04</span> python</div>
+      <div class="topbar-tab" onclick="showTab('docker',this)"><span class="topbar-tab-num">05</span> docker</div>
+      <div class="topbar-tab" onclick="showTab('results',this)"><span class="topbar-tab-num">06</span> results</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="prompt-line">cat student_info.json</div>
+    <div class="hero-name">Мацьків <span>Андрій</span> Ярославович</div>
+    <div class="hero-sub">
+      <div><span class="val">course</span>: "IV курс, ОР Бакалавр, КН-42"</div>
+      <div><span class="val">specialty</span>: "122 — Комп'ютерні науки"</div>
+      <div><span class="val">company</span>: "ТОВ Епам Системз (EPAM Systems)"</div>
+      <div><span class="val">period</span>: "16.03.2026 — 24.04.2026"</div>
+      <div><span class="val">format</span>: "remote"</div>
+    </div>
+    <div class="hero-badges">
+      <div class="badge">LINUX</div>
+      <div class="badge">BASH</div>
+      <div class="badge">PYTHON</div>
+      <div class="badge">DOCKER</div>
+      <div class="badge">GITLAB</div>
+      <div class="badge">DEVOPS</div>
+    </div>
+  </div>
+
+  <div id="tab-overview" class="section active">
+    <div class="section-title">// ЗАГАЛЬНА ІНФОРМАЦІЯ</div>
+    <div class="stats-row">
+      <div class="stat-box"><span class="stat-num">4</span><div class="stat-label">КУРСИ</div></div>
+      <div class="stat-box"><span class="stat-num">6</span><div class="stat-label">ТИЖНІ</div></div>
+      <div class="stat-box"><span class="stat-num">27+</span><div class="stat-label">ТАСКИ</div></div>
+      <div class="stat-box"><span class="stat-num">56h</span><div class="stat-label">LINUX</div></div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">cat about_company.txt</div>
+      <div class="info-text"><span class="hl">EPAM Systems</span> — міжнародна ІТ-компанія, що спеціалізується на розробці програмного забезпечення та цифровій трансформації. Нараховує понад <span class="hl">50 000</span> фахівців у більш ніж <span class="hl">50 країнах</span>, входить до Fortune 500. В Україні — близько <span class="hl">9 600</span> працівників у <span class="hl">11 офісах</span>.</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">cat course_structure.txt</div>
+      <div class="info-text">Навчання відбувалось у форматі курсу <span class="hl">«Cloud & DevOps Fundamentals»</span> на платформі EPAM Campus. Структура — чотири послідовні модулі з практичними завданнями після кожної теми. Результати фіксувались комітами до репозиторію <span class="hl">GitLab</span>.</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">ls -la modules/</div>
+      <div class="modules-grid">
+        <div class="module-item"><div class="module-item-label">linux/</div><div class="module-item-val">56h · 27 tasks · passed</div></div>
+        <div class="module-item"><div class="module-item-label">bash/</div><div class="module-item-val">2 тижні · 4 tasks · passed</div></div>
+        <div class="module-item"><div class="module-item-label">python/</div><div class="module-item-val">6 days · 6 tasks · passed</div></div>
+        <div class="module-item"><div class="module-item-label">docker/</div><div class="module-item-val">1 тиждень · L1-L6 · passed</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-linux" class="section">
+    <div class="section-title">// MODULE 01 — LINUX PRACTICE</div>
+    <div class="cmd-block">
+      <div class="cmd-label">uname -a && cat modules/linux/info.txt</div>
+      <div class="info-text">Перший та найбільший курс тривалістю <span class="hl">56 годин</span>. Охоплював повний стек адміністрування Linux — від базових команд до мережевої конфігурації та моніторингу системи.</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">ls modules/linux/topics/</div>
+      <div class="task-list">
+        <div class="task-item"><span class="task-check">[ok]</span><span>Linux Introduction — архітектура ОС, базові концепції</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Linux Shell Basics — командний інтерпретатор, shell-скрипти, текстові редактори, архіви, пошук файлів (xargs)</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Package Management — керування ПЗ, init.d та systemd, планувальник Crond, Java OpenJDK</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Users, Groups, Permissions — модель прав доступу, SELinux</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Networking & Remote Access — мережева конфігурація, firewall.d, IPtables, SSH</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Monitoring, Processes Control, Logs — CPU, memory, storage, системні журнали</span></div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">cat hands_on_tasks/summary.txt</div>
+      <div class="info-text">27 практичних завдань у <span class="hl">віртуальній машині</span>. Реальні сценарії адміністрування:</div>
+      <div class="task-list">
+        <div class="task-item"><span class="task-check">→</span><span>Cron job для резервного копіювання nginx.conf з іменем у форматі <span style="color:#3d7a4a">nginx-{unix_timestamp}.conf.bak</span></span></div>
+        <div class="task-item"><span class="task-check">→</span><span>Налаштування sudo прав для користувачів системи</span></div>
+        <div class="task-item"><span class="task-check">→</span><span>Створення постійно змонтованого swap-розділу розміром 1 ГБ</span></div>
+        <div class="task-item"><span class="task-check">→</span><span>Налаштування статичного маршруту — перенаправлення пакетів (8.8.8.8 → 4.4.4.4)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-bash" class="section">
+    <div class="section-title">// MODULE 02 — BASH SCRIPTING</div>
+    <div class="cmd-block">
+      <div class="cmd-label">cat modules/bash/info.txt</div>
+      <div class="info-text">Курс розрахований на <span class="hl">2 тижні</span>. Охоплював написання скриптів для автоматизації задач, стандарти оформлення коду та інструменти обробки текстових потоків.</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">ls modules/bash/topics/</div>
+      <div class="task-list">
+        <div class="task-item"><span class="task-check">[ok]</span><span>Introduction — призначення Bash, основні концепції інтерпретатора</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Syntax — змінні, умовні конструкції, цикли, функції, обробка аргументів</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Style Guide — стандарти написання скриптів, найкращі практики структурування коду</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>awk & sed — потокова обробка тексту, фільтрація та трансформація даних</span></div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">cat practice_notes.txt</div>
+      <div class="info-text">До кожного модуля — окреме практичне завдання. Результати комітились до <span class="hl">GitLab</span>. Фінальний тест пройдено <span class="hl">08.04.2026</span>.</div>
+    </div>
+  </div>
+
+  <div id="tab-python" class="section">
+    <div class="section-title">// MODULE 03 — PYTHON</div>
+    <div class="cmd-block">
+      <div class="cmd-label">python3 --version && cat modules/python/info.txt</div>
+      <div class="info-text">Курс тривав <span class="hl">6 навчальних днів</span> (10–15.04.2026). Структурований по днях — Day 1 до Day 6 — з домашнім завданням після кожного.</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">ls modules/python/topics/</div>
+      <div class="task-list">
+        <div class="task-item"><span class="task-check">[ok]</span><span>Day 1 — Overview: встановлення, venv, PIP, основи синтаксису, оператори, PEP8</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Day 2 — Syntax: loops, strings, lists, tuples, dicts, sets, functions</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Day 3 — Classes, Modules, Packaging: scope, класи, модулі, файли, пакети</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Day 4 — Flask & Jinja2: debugging, PDB, шаблонізатор, HTTP-запити</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Day 5 — Testing: unit tests, coverage, Tox, контейнеризація Flask</span></div>
+        <div class="task-item"><span class="task-check">[ok]</span><span>Day 6 — Files: directory listing, traversing, archiving, temp dirs</span></div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">cat tasks/highlights.txt</div>
+      <div class="task-list">
+        <div class="task-item"><span class="task-check">→</span><span>Утиліта моніторингу системи (psutil) — знімки стану кожні 30с, запис у JSON + stdout</span></div>
+        <div class="task-item"><span class="task-check">→</span><span>Генерація Apache vhosts конфігурації через шаблонізатор Jinja2</span></div>
+        <div class="task-item"><span class="task-check">→</span><span>Flask-застосунок з HTTP API</span></div>
+        <div class="task-item"><span class="task-check">→</span><span>Unit-тести + контейнеризація Flask у Docker</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-docker" class="section">
+    <div class="section-title">// MODULE 04 — DOCKER</div>
+    <div class="cmd-block">
+      <div class="cmd-label">docker info && cat modules/docker/info.txt</div>
+      <div class="info-text">Завершальний модуль практики (17–21.04.2026). Шість лекцій — від базової архітектури до низькорівневих механізмів ізоляції ядра Linux.</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">ls modules/docker/lessons/</div>
+      <div class="task-list">
+        <div class="task-item"><span class="task-check">[L1]</span><span>Docker Essentials — архітектура, Namespaces, Control Groups, Chroot, встановлення</span></div>
+        <div class="task-item"><span class="task-check">[L2]</span><span>Docker Hub & Registry — daemon, реєстр образів, команди управління</span></div>
+        <div class="task-item"><span class="task-check">[L3]</span><span>Dockerfile — створення образів, тегування, RUN/COPY/ADD/WORKDIR, базові образи</span></div>
+        <div class="task-item"><span class="task-check">[L4]</span><span>Data Management — bind mounts, volumes, монтування з хосту, tmpfs</span></div>
+        <div class="task-item"><span class="task-check">[L5]</span><span>Networking & Logs — bridge мережі, log drivers, збір та аналіз логів</span></div>
+        <div class="task-item"><span class="task-check">[L6]</span><span>Linux Kernel — namespaces, cgroups, Remote API, моніторинг, 12-factor app</span></div>
+      </div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">cat tasks/highlights.txt</div>
+      <div class="task-list">
+        <div class="task-item"><span class="task-check">→</span><span>Образи на базі alpine:3.17 з директивами ADD та COPY</span></div>
+        <div class="task-item"><span class="task-check">→</span><span>Bridge-мережі між контейнерами nginx, busybox, redis</span></div>
+        <div class="task-item"><span class="task-check">→</span><span>Volumes для PostgreSQL, tmpfs — порівняння швидкості запису</span></div>
+        <div class="task-item"><span class="task-check">→</span><span>Фінал: WordPress + MySQL через Docker Compose з власними мережами та томами</span></div>
+      </div>
+    </div>
+    <div class="code-block">
+      <span class="comment"># final task</span><br>
+      <span class="key">services</span>:<br>
+      &nbsp;&nbsp;<span class="key">my-awesome-wordpress</span>: <span class="val">wordpress:latest</span><br>
+      &nbsp;&nbsp;<span class="key">my-awesome-database</span>: <span class="val">mysql:5.7</span><br>
+      <span class="key">networks</span>: <span class="val">my-awesome-network</span><br>
+      <span class="key">volumes</span>: <span class="val">wordpress, mysql</span>
+    </div>
+  </div>
+
+  <div id="tab-results" class="section">
+    <div class="section-title">// ВИСНОВКИ</div>
+    <div class="cmd-block">
+      <div class="cmd-label">cat conclusions.txt</div>
+      <div class="info-text">Практика в <span class="hl">EPAM Systems</span> охопила чотири ключові технологічні напрями DevOps. Курс вирізнявся якісно підібраними матеріалами та практично орієнтованими завданнями, наближеними до реальних робочих сценаріїв. За результатами набуто цінний досвід, що сприяє професійному зростанню як майбутнього фахівця у сфері інформаційних технологій.</div>
+    </div>
+    <div class="cmd-block">
+      <div class="cmd-label">cat skills_acquired.txt</div>
+      <div class="task-list">
+        <div class="task-item"><span class="task-check">[+]</span><span>Адміністрування Linux-систем у реальних умовах</span></div>
+        <div class="task-item"><span class="task-check">[+]</span><span>Написання Bash-скриптів для автоматизації задач</span></div>
+        <div class="task-item"><span class="task-check">[+]</span><span>Розробка Python-застосунків (Flask, Jinja2, psutil)</span></div>
+        <div class="task-item"><span class="task-check">[+]</span><span>Контейнеризація та оркестрація з Docker Compose</span></div>
+        <div class="task-item"><span class="task-check">[+]</span><span>Командна робота через GitLab (commits, репозиторій)</span></div>
+        <div class="task-item"><span class="task-check">[+]</span><span>Розуміння низькорівневих механізмів ізоляції Linux Kernel</span></div>
+      </div>
+    </div>
+    <div class="code-block">
+      <span class="comment"># exit status</span><br>
+      <span class="key">student</span>: <span class="val">"Мацьків Андрій Ярославович"</span><br>
+      <span class="key">period</span>: <span class="val">"16.03.2026 — 24.04.2026"</span><br>
+      <span class="key">status</span>: <span class="val">EXIT_SUCCESS</span><br>
+      <span class="key">return_code</span>: <span class="val">0</span>
+    </div>
+    <div class="scrollbar-hint">// end of report</div>
+  </div>
+</div>
+
+<script>
+function showTab(name, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.topbar-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  el.classList.add('active');
+}
+</script>
